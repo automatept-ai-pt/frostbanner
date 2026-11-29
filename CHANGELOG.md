@@ -4,6 +4,11 @@ All notable changes to the FrostBanner widget. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-11-29
+
+### Fixed
+- Blocked scripts with a `nonce` now run on sites whose Content Security Policy is sent as an HTTP header. The browser hides the nonce of such a script (the attribute reads empty, the value stays in the `nonce` property), so the copy that runs after consent had an empty nonce and the CSP blocked it. The property is now copied as well.
+
 ## [0.5.1] - 2026-11-23
 
 ### Fixed

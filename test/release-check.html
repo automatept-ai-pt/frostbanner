@@ -159,6 +159,8 @@
 <script type="text/plain" data-category="analytics" nomodule src="lib.js?nomodule"></script>
 <script type="text/plain" data-category="analytics">order.push('inline after nomodule');</script>
 <script type="text/plain" data-category="analytics" src="lib.js?onload" data-fbtest="kept" onload="order.push('onload ran, attr=' + this.getAttribute('data-fbtest'))"></script>
+<!-- nonce check: the test hides the attribute as a browser does with a CSP header (attribute "", value in .nonce). -->
+<script type="text/plain" data-category="analytics" data-nonce-case nonce="fbtest-nonce">window.nonceCaseRan = true;</script>
 <div id="spa" class="case-only"></div>
 
 <script>
@@ -320,6 +322,9 @@ if (!FB_LOCAL) {
       // ---------- 3. script order ----------
       group('3. Script order after consent (lib.js + inline script that uses it)');
       p = await open({});
+      // Nonce hiding as with a CSP header: attribute "" (this also resets .nonce), then the real value only in .nonce.
+      var nonceSrc = p.D.querySelector('script[data-nonce-case]:not([data-fb-clone])');
+      nonceSrc.setAttribute('nonce', ''); nonceSrc.nonce = 'fbtest-nonce';
       acceptAnalyticsOnly(p);
       await waitFor(function () { return p.W.order.length >= 4; });
       var ord = p.W.order.slice();
@@ -330,6 +335,10 @@ if (!FB_LOCAL) {
       var onl = p.W.order.filter(function (x) { return /^onload ran/.test(x); });
       check('attributes are kept on the script that runs (onload, data-*)', 'onload ran, attr=kept', onl.join('; ') || 'not run', onl[0] === 'onload ran, attr=kept');
       var libClone = p.D.querySelector('script[data-fb-clone][src="lib.js"]');
+      await waitFor(function () { return p.D.querySelector('script[data-fb-clone][data-nonce-case]'); });
+      var nonceClone = p.D.querySelector('script[data-fb-clone][data-nonce-case]');
+      check('hidden nonce (CSP header) is kept on the clone', 'clone.nonce = fbtest-nonce', 'clone.nonce = ' + (nonceClone && JSON.stringify(nonceClone.nonce)),
+        !!nonceClone && nonceClone.nonce === 'fbtest-nonce');
       check('external clone without async attribute has async = false', 'async = false', 'async = ' + (libClone && libClone.async), libClone && libClone.async === false);
       p.done();
     } catch (e) {

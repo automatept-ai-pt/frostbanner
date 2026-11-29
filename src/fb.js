@@ -1,4 +1,4 @@
-/*! FrostBanner v0.5.1 — beautiful cookie banners */
+/*! FrostBanner v0.5.2 — beautiful cookie banners */
 (function (w, d) {
   'use strict';
   if (w.FrostBanner) return;
@@ -269,6 +269,9 @@
       var a = o.attributes[j];
       if (!/^(type|data-category|data-fb-run)$/.test(a.name)) s.setAttribute(a.name, a.value);
     }
+    // With a CSP header the browser hides the nonce: the attribute reads "" and the real value is
+    // only in the .nonce property ("nonce hiding" in the HTML spec). Copy the property too.
+    if (o.nonce) s.nonce = o.nonce;
     s.type = o.getAttribute('data-type') || 'text/javascript';
     s.setAttribute('data-fb-clone', '');
     // Wait only for types the browser actually loads: for anything else (data-type="text/x-template",
@@ -852,7 +855,7 @@
 
   // ---------- public API ----------
   w.FrostBanner = {
-    version: '0.5.1',
+    version: '0.5.2',
     open: function () { openPrefs(); },
     getConsent: function () { return state ? assign({}, state) : null; },
     getStatus: function () { return status; },   // 'pending' | 'shown' | 'decided'
