@@ -153,4 +153,4 @@ Release check: serve the repository root (`python -m http.server 8765 --bind 127
 
 The widget is released under the [MIT License](LICENSE). The FrostBanner hosted service, dashboard and API are not part of this repository.
 
-Made in Porto by [Artem Galyeyev](https://automate-ai.pt). Questions: support@frostbanner.com
+Made in Porto by [Artem Galyeyev](https://abelhai.com). Questions: support@frostbanner.com
